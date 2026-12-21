@@ -4,8 +4,8 @@ It ensures that the API requests are working correctly and that the data is bein
 """
 
 import requests
-from dotenv import load_dotenv, find_dotenv
-import pandas as pd#
+from dotenv import find_dotenv
+import pandas as pd 
 import json
 import os
 from pathlib import Path
@@ -88,6 +88,39 @@ opening_types_prefix = 'https://www.chess.com/openings/' # To be removed from ec
 
 december_pgn_df['eco'] = december_pgn_df['eco'].str.replace(opening_types_prefix, '', regex=False).str.replace("-", " ", regex=False) # Remove the prefix from the eco column
 december_pgn_df.rename(columns={'eco': 'opening_type'}, inplace=True) # Rename the eco column to opening_type
-print(december_pgn_df.head())
 
-print(december_pgn_df['pgn'][0])
+def pgn_parser(pgn_string: str) -> dict:
+    """
+    Parse a PGN string into a dictionary of key-value pairs.
+    
+    Parameters:
+    pgn_string (str): The PGN string to parse.
+    
+    Returns:
+    dict: A dictionary containing the parsed PGN data.
+    Also, removes 'Event' and 'Site' keys from the PGN data as they are not needed for analysis.
+    """
+    pgn_dict = {}
+    lines = pgn_string.strip().split('\n')
+    
+    for line in lines:
+        if line.startswith('[') and line.endswith(']'):
+            key_value = line[1:-1].split(' ', 1)
+            if len(key_value) == 2:
+                key, value = key_value
+                pgn_dict[key] = value.strip('"')
+
+    # Remove 'Event' and 'Site' keys from the PGN data
+    pgn_dict.pop('Event', None) 
+    pgn_dict.pop('Site', None)
+    pgn_dict.pop('FEN', None) # Remove FEN key as well, since we have already categorized the game based on initial setup
+    pgn_dict.pop('SetUp', None) # Remove SetUp key as well, since we have already categorized the game based on initial setup
+    pgn_dict.pop('TimeControl', None) # Remove TimeControl key as well, since we have already categorized the game based on initial setup
+    
+    return pgn_dict
+
+december_pgn_df['parsed_pgn'] = december_pgn_df['pgn'].apply(pgn_parser) # Apply the PGN parser to the 'pgn' column
+
+december_pgn_df.to_csv(r"data_sets/december_pgn_data_parsed.csv", index=False) # Save the parsed PGN data to a CSV file for further analysis
+
+print(december_pgn_df.head())
