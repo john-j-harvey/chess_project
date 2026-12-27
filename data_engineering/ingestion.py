@@ -8,10 +8,21 @@
 import pandas as pd
 import numpy as np
 import requests 
+from dotenv import load_dotenv, find_dotenv
 import json
 import os
 import re
 import sys
 import logging
-import sys
+
+find_dotenv() # Load environment variables from .env file, this is in .gitignore to avoid exposing sensitive information like API keys or credentials in version control.
+load_dotenv() # Load environment variables from .env file, this is in .gitignore to avoid exposing sensitive information like API keys or credentials in version control.
+
+
+
+def require(name: str) -> str:
+    value = os.getenv(name) 
+    if value is None:
+        raise ValueError(f"Environment variable '{name}' is not set.")
+    return value
 

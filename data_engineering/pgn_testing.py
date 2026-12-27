@@ -111,16 +111,16 @@ def pgn_parser(pgn_string: str) -> dict:
                 pgn_dict[key] = value.strip('"')
 
     # Remove 'Event' and 'Site' keys from the PGN data
-    pgn_dict.pop('Event', None) 
-    pgn_dict.pop('Site', None)
-    pgn_dict.pop('FEN', None) # Remove FEN key as well, since we have already categorized the game based on initial setup
-    pgn_dict.pop('SetUp', None) # Remove SetUp key as well, since we have already categorized the game based on initial setup
-    pgn_dict.pop('TimeControl', None) # Remove TimeControl key as well, since we have already categorized the game based on initial setup
+    #pgn_dict.pop('Event', None) 
+    #pgn_dict.pop('Site', None)
     
     return pgn_dict
 
-december_pgn_df['parsed_pgn'] = december_pgn_df['pgn'].apply(pgn_parser) # Apply the PGN parser to the 'pgn' column
+december_pgn_df['pgn'] = december_pgn_df['pgn'].apply(pgn_parser) # Apply the PGN parser to the 'pgn' column
 
 december_pgn_df.to_csv(r"data_sets/december_pgn_data_parsed.csv", index=False) # Save the parsed PGN data to a CSV file for further analysis
 
 print(december_pgn_df.head())
+print(december_pgn_df["pgn"][2])
+
+# PGN parsing appears to be good! Schema derivation next...
